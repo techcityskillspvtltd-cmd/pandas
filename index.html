@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandas: The Data Matrix</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Matrix Digital Rain Background */
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            opacity: 0.35; /* Kept low so text is readable */
+        }
+
+        /* Presentation Container */
+        #presentation-container {
+            position: relative;
+            z-index: 10;
+            width: 80%;
+            max-width: 1000px;
+            height: 70%;
+            background: rgba(0, 20, 0, 0.85);
+            border: 2px solid #0f0;
+            box-shadow: 0 0 20px #0f0, inset 0 0 20px #0f0;
+            padding: 40px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: glitch-load 0.3s ease-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: 3em;
+            text-shadow: 0 0 10px #0f0;
+            margin-top: 0;
+            border-bottom: 1px dashed #0f0;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 2.2em;
+            text-shadow: 0 0 8px #0f0;
+            color: #bdffbd;
+        }
+
+        p, ul, li {
+            font-size: 1.3em;
+            line-height: 1.6;
+            text-shadow: 0 0 4px #0f0;
+        }
+
+        ul {
+            list-style-type: square;
+        }
+
+        pre {
+            background: rgba(0, 50, 0, 0.5);
+            border-left: 4px solid #0f0;
+            padding: 15px;
+            font-size: 1.1em;
+            overflow-x: auto;
+            text-shadow: none;
+            color: #fff;
+        }
+
+        .code-keyword { color: #569cd6; }
+        .code-string { color: #ce9178; }
+
+        /* Navigation Controls */
+        #controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            border-top: 1px solid #0f0;
+            padding-top: 20px;
+        }
+
+        button {
+            background: #000;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 30px;
+            font-family: inherit;
+            font-size: 1.2em;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            box-shadow: 0 0 5px #0f0;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 15px #0f0;
+        }
+
+        #slide-counter {
+            font-size: 1.2em;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        @keyframes glitch-load {
+            0% { opacity: 0; transform: scale(0.98) translate(5px, -5px); }
+            20% { opacity: 0.5; transform: translate(-5px, 5px); }
+            40% { opacity: 0.8; transform: translate(5px, 0); }
+            100% { opacity: 1; transform: scale(1) translate(0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div id="presentation-container">
+        <!-- Slide Content Container -->
+        <div id="slides-container">
+            <!-- Slides will be injected here via JS -->
+        </div>
+
+        <!-- Controls -->
+        <div id="controls">
+            <button id="btn-prev" onclick="prevSlide()"><< SYS.PREV</button>
+            <div id="slide-counter">SEC 01 / 30</div>
+            <button id="btn-next" onclick="nextSlide()">SYS.NEXT >></button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. SLIDE DATA (30 Slides) ---
+        const slidesData = [
+            { title: "Pandas: Enter the Data Matrix", content: "<h2>Wake up, Analyst...</h2><p>The system is driven by data. To control the system, you must master the data.</p><p>Pandas is your ultimate tool for data manipulation and analysis in Python.</p>" },
+            { title: "02: What is Pandas?", content: "<ul><li>An open-source data manipulation library for Python.</li><li>Built on top of NumPy.</li><li>Offers high-performance, easy-to-use data structures.</li><li>The industry standard for data cleaning, transformation, and analysis.</li></ul>" },
+            { title: "03: System Initialization", content: "<p>Install the library into your mainframe:</p><pre>pip install pandas</pre><p>Import it into your runtime environment:</p><pre>import pandas as pd</pre>" },
+            { title: "04: The Two Pillars", content: "<p>Pandas is built on two primary data structures:</p><ul><li><b>Series:</b> 1-Dimensional array (like a column in a database).</li><li><b>DataFrame:</b> 2-Dimensional table (like an Excel spreadsheet or SQL table).</li></ul>" },
+            { title: "05: Constructing a Series", content: "<p>A Series holds data of any type (integer, string, float, python objects, etc.).</p><pre>data = [10, 20, 30, 40]<br>s = pd.Series(data)<br>print(s)</pre>" },
+            { title: "06: Constructing a DataFrame", content: "<p>DataFrames hold multiple Series side-by-side.</p><pre>data = {'Name': ['Neo', 'Trinity'], 'Role': ['The One', 'Hacker']}<br>df = pd.DataFrame(data)<br>print(df)</pre>" },
+            { title: "07: Indexing the Grid", content: "<p>Every Series and DataFrame has an <b>Index</b> (row labels).</p><p>By default, it's numeric (0, 1, 2...), but you can set it to strings, dates, or identifiers.</p><pre>df = pd.DataFrame(data, index=['u1', 'u2'])</pre>" },
+            { title: "08: I/O Operations: CSV", content: "<p>Extracting data from flat files (CSV) is the most common entry point.</p><pre>df = pd.read_csv('matrix_logs.csv')</pre><p>Pandas instantly converts it into a structured DataFrame.</p>" },
+            { title: "09: I/O Operations: Excel & SQL", content: "<p>Pandas can interface with almost any data node.</p><ul><li>Excel: <code>pd.read_excel('data.xlsx')</code></li><li>SQL: <code>pd.read_sql('SELECT * FROM users', conn)</code></li><li>JSON: <code>pd.read_json('api_response.json')</code></li></ul>" },
+            { title: "10: Inspecting the Head & Tail", content: "<p>Never load the whole matrix blindly. Inspect the edges.</p><ul><li><code>df.head()</code> - Views the first 5 rows.</li><li><code>df.head(10)</code> - Views the first 10 rows.</li><li><code>df.tail()</code> - Views the last 5 rows.</li></ul>" },
+            { title: "11: System Diagnostics: info()", content: "<p>Run a full structural diagnostic on your DataFrame.</p><pre>df.info()</pre><p>Reveals column names, non-null counts, data types (dtypes), and memory usage.</p>" },
+            { title: "12: Statistical Summary: describe()", content: "<p>Generate quick statistical intel on numeric columns.</p><pre>df.describe()</pre><p>Returns count, mean, standard deviation, min, max, and quartiles instantly.</p>" },
+            { title: "13: Extracting Columns", content: "<p>Isolate specific vectors (columns) from the matrix.</p><pre># Single column (returns a Series)\nnames = df['Name']\n\n# Multiple columns (returns a DataFrame)\nsubset = df[['Name', 'Status']]</pre>" },
+            { title: "14: Locating Nodes: loc", content: "<p>Extract rows and columns by their <b>Labels</b> (names).</p><pre># Get row with index label 'Neo'\nrecord = df.loc['Neo']\n\n# Get specific row and column\nstatus = df.loc['Neo', 'Status']</pre>" },
+            { title: "15: Locating Nodes: iloc", content: "<p>Extract rows and columns by their <b>Integer Position</b>.</p><pre># Get the very first row (index 0)\nfirst_record = df.iloc[0]\n\n# Get first 3 rows, first 2 columns\nsubset = df.iloc[0:3, 0:2]</pre>" },
+            { title: "16: Conditional Filtering", content: "<p>Query the matrix based on logical conditions.</p><pre># Find all active anomalies\nanomalies = df[df['Status'] == 'Active']\n\n# Multiple conditions\nsubset = df[(df['Age'] > 20) & (df['Skill'] == 'Kung Fu')]</pre>" },
+            { title: "17: Mutating the Matrix: New Columns", content: "<p>Inject new data vectors based on existing logic.</p><pre># Broadcast a single value\ndf['System'] = 'Matrix v6'\n\n# Math operations\ndf['Power_Level'] = df['Speed'] * df['Strength']</pre>" },
+            { title: "18: Purging Data: drop()", content: "<p>Eliminate unnecessary rows or columns.</p><pre># Drop a column (axis=1)\ndf = df.drop('Useless_Col', axis=1)\n\n# Drop a row (axis=0)\ndf = df.drop(3, axis=0)</pre>" },
+            { title: "19: Identifying Corrupt Data", content: "<p>Real-world data is messy (Nulls/NaNs). Find the holes.</p><pre># Returns boolean mask of missing data\ndf.isna()\n\n# Count missing values per column\ndf.isna().sum()</pre>" },
+            { title: "20: Handling Corruption: dropna()", content: "<p>Eradicate any record containing missing data.</p><pre># Drops any row with at least one missing value\nclean_df = df.dropna()\n\n# Drop columns with missing values\nclean_col = df.dropna(axis=1)</pre>" },
+            { title: "21: Handling Corruption: fillna()", content: "<p>Patch the holes with synthesized data.</p><pre># Fill with a static value\ndf['Status'] = df['Status'].fillna('Unknown')\n\n# Fill with the column mean\ndf['Age'] = df['Age'].fillna(df['Age'].mean())</pre>" },
+            { title: "22: Aggregation: groupby()", content: "<p>Group identical entities together to analyze macro trends.</p><pre># Group agents by their rank\ngroups = df.groupby('Rank')</pre><p>Must be combined with an aggregate function.</p>" },
+            { title: "23: Groupby + Aggregation", content: "<p>Execute functions across your grouped nodes.</p><pre># Average stats per rank\nmean_stats = df.groupby('Rank').mean()\n\n# Count entities per faction\ncounts = df.groupby('Faction')['Name'].count()</pre>" },
+            { title: "24: Reordering the Grid: sort_values()", content: "<p>Sort your DataFrame by one or multiple vectors.</p><pre># Sort ascending by default\ndf = df.sort_values(by='Power_Level')\n\n# Sort descending\ndf = df.sort_values(by='Power_Level', ascending=False)</pre>" },
+            { title: "25: Merging Realities: merge()", content: "<p>Perform SQL-style joins between different DataFrames.</p><pre># Join based on a common key\njoined_df = pd.merge(df1, df2, on='ID', how='inner')</pre><p>Supports inner, outer, left, and right joins.</p>" },
+            { title: "26: Stacking Data: concat()", content: "<p>Stack DataFrames vertically or horizontally.</p><pre># Stack vertically (add rows)\ncombined = pd.concat([df_2099, df_2100], axis=0)\n\n# Stack horizontally (add columns)\ncombined = pd.concat([df_stats, df_meta], axis=1)</pre>" },
+            { title: "27: Injecting Custom Logic: apply()", content: "<p>Run a custom Python function over every cell or row.</p><pre>def threat_assess(val):\n    return 'High' if val > 90 else 'Low'\n\ndf['Threat'] = df['Power'].apply(threat_assess)</pre>" },
+            { title: "28: Temporal Mechanics: Time Series", content: "<p>Pandas dominates time-based data manipulation.</p><pre># Convert strings to Datetime objects\ndf['Date'] = pd.to_datetime(df['Date'])\n\n# Set time as the matrix index\ndf.set_index('Date', inplace=True)</pre>" },
+            { title: "29: Exporting the Construct", content: "<p>Save your manipulated data back to the physical world.</p><pre># Export to CSV\ndf.to_csv('processed_data.csv', index=False)\n\n# Export to Excel\ndf.to_excel('report.xlsx')</pre>" },
+            { title: "30: Disconnecting...", content: "<h2>You now know Pandas.</h2><p>The tools have been uploaded to your cortex. Data manipulation, cleaning, and analysis are now under your control.</p><p style='text-align:center; margin-top:40px; font-size:1.5em; color:#fff;'>[ SYSTEM DISCONNECTED ]</p>" }
+        ];
+
+        let currentSlide = 0;
+        const container = document.getElementById('slides-container');
+        const counter = document.getElementById('slide-counter');
+
+        // --- 2. INITIALIZE SLIDES ---
+        function initSlides() {
+            slidesData.forEach((slide, index) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'slide';
+                if (index === 0) slideDiv.classList.add('active');
+                
+                slideDiv.innerHTML = `
+                    <h1>${slide.title}</h1>
+                    <div style="flex-grow: 1; display:flex; flex-direction:column; justify-content:center;">
+                        ${slide.content}
+                    </div>
+                `;
+                container.appendChild(slideDiv);
+            });
+            updateCounter();
+        }
+
+        // --- 3. NAVIGATION LOGIC ---
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            
+            // Handle wrapping
+            currentSlide = (n + slides.length) % slides.length;
+            
+            slides[currentSlide].classList.add('active');
+            updateCounter();
+        }
+
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function prevSlide() { showSlide(currentSlide - 1); }
+
+        function updateCounter() {
+            const displayNum = (currentSlide + 1).toString().padStart(2, '0');
+            counter.innerText = `SEC ${displayNum} / 30`;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 4. MATRIX RAIN EFFECT ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Katakana + Latin + Numerals
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // Handle Window Resize for Canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Start
+        initSlides();
+        setInterval(drawMatrix, 33); // Run matrix rain
+
+    </script>
+</body>
+</html>
